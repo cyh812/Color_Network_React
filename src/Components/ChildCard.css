@@ -1,12 +1,19 @@
 /* childcard.css */
 .childcard {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    box-sizing: border-box;
+    overflow: hidden;
     border: 2px solid rgb(217, 141, 0); /* 巧克力色的矩形边框 */
     border-radius: 5px; /* 圆角半径，根据需要调整 */
     width: auto; /* 卡片宽度，根据需要调整 */
     margin: 10px; /* 外边距，根据需要调整 */
   }
-  
+
   .childcard-header {
+    flex-shrink: 0;
     background-color: blanchedalmond; /* 浅色橙色的标题栏背景 */
     color: chocolate; /* 标题栏文字颜色 */
     padding: 5px; /* 标题栏内边距，根据需要调整 */
@@ -16,10 +23,16 @@
     border-top-left-radius: 3px; /* 标题栏顶部左边角的圆角 */
     border-top-right-radius: 3px; /* 标题栏顶部右边角的圆角 */
   }
-  
+
   .childcard-content {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    box-sizing: border-box;
+    overflow: auto;
+    scrollbar-gutter: stable;
     padding: 10px; /* 内容区域内边距，根据需要调整 */
     display: flex;
     flex-direction: column;
   }
-  
+

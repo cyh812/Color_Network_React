@@ -1,100 +1,43 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import * as echarts from 'echarts';
-import './Node.css'; // 引入样式文件
+import { EMPTY_NODE } from '../Echarts/nodeDetails';
+import './Node.css';
 
-function Node({
-  nodedata,
-  isNodeChanged,
-}) {
-
-  const [color, setcolor] = useState('#ffffff');
-  const [text, settext] = useState('C');
-  const [rgb, setrgb] = useState({r:255,g:255,b:255});
-  const [bardata, setbardata] = useState([1, 1, 1, 1, 1]);
-
+function Node({ nodedata = EMPTY_NODE }) {
+  const chartElement = useRef(null);
+  const chart = useRef(null);
   useEffect(() => {
-
-    setcolor(nodedata.color);
-    settext(nodedata.name);
-    setrgb(nodedata.rgb);
-    setbardata(nodedata.bardata);
-
-    // 创建一个ECharts实例并将其挂载到指定的DOM元素上
-    const chartContainer = document.getElementById('node-right');
-    const chart = echarts.init(chartContainer);
-    // 定义图表配置项
-    const option = {
-      color:['#b6a789'],
-      grid: {
-        left: 0,
-        right: 0,
-        bottom: -10,
-        top:5,
-        containLabel: true
-      },
-      xAxis: {
-        show:false, 
-        type: 'value',
-        boundaryGap: [0, 0.01],
-        axisTick: {
-          show: false
-        }
-      },
-      yAxis: {
-        type: 'category',
-        data: ['Strength', 'EC', 'BC', 'CC', 'Degree'],
-        splitLine: {
-          show: false // 设置为false即可隐藏y轴上的网格线
-        },
-        axisTick: {
-          show: false
-        },
-        axisLine: {
-          show: false // 设置为false即可隐藏x轴线
-        },
-      },
-      series: [
-        {
-          name: '2011',
-          type: 'bar',
-          data: bardata,
-          itemStyle: {
-            emphasis: {
-              barBorderRadius: 9
-            },
-            normal: {
-              barBorderRadius: 9
-            }
-          },
-        },
-      ]
-    }
-
-    // 使用配置项渲染图表
-    chart.setOption(option);
-
-    // 在组件卸载时销毁图表，防止内存泄漏
+    chart.current = echarts.init(chartElement.current);
+    const resize = () => chart.current?.resize();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(resize);
+    observer?.observe(chartElement.current);
+    window.addEventListener('resize', resize);
     return () => {
-      chart.dispose();
+      observer?.disconnect();
+      window.removeEventListener('resize', resize);
+      chart.current.dispose();
+      chart.current = null;
     };
-  }, [isNodeChanged]);
-
-  return (
+  }, []);
+  useEffect(() => {
+    chart.current.setOption({
+      color: ['#b6a789'], tooltip: { trigger: 'axis' },
+      grid: { left: 0, right: 5, bottom: 0, top: 5, containLabel: true },
+      xAxis: { type: 'value', show: false },
+      yAxis: { type: 'category', data: ['Degree', 'BC', 'CC', 'EC', 'Strength'],
+        axisTick: { show: false }, axisLine: { show: false } },
+      series: [{ type: 'bar', data: nodedata.bardata, itemStyle: { borderRadius: 9 },
+        label: { show: false } }],
+    }, true);
+  }, [nodedata]);
+  return <div className="node-details">
     <div className="node">
-      <div className='node-left'>
-      <div className="circle" style={{ backgroundColor: color }}>
-          <div className="circle-text">{text}</div>
-        </div>
-        <div className="rgb-values">
-          <span>R:{rgb.r}</span>
-          <span>G:{rgb.g}</span>
-          <span>B:{rgb.b}</span>
-        </div>
+      <div className="node-left">
+        <div className="circle" style={{ backgroundColor: nodedata.color }}><div className="circle-text">{nodedata.name}</div></div>
+        <div className="rgb-values"><span>R:{nodedata.rgb.r}</span><span>G:{nodedata.rgb.g}</span><span>B:{nodedata.rgb.b}</span></div>
       </div>
-      <div id='node-right' style={{ width: '70%', height: '100%' }}>
-      </div>
+      <div ref={chartElement} id="node-right" />
     </div>
-  );
+  </div>;
 }
-
 export default Node;

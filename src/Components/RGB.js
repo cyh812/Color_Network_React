@@ -2,15 +2,13 @@ import React, { useState } from 'react';
 import './RGB.css'
 import icon from '../imgs/search.png'
 
-const RGB = () => {
-  const [red, setRed] = useState(0);
-  const [green, setGreen] = useState(0);
-  const [blue, setBlue] = useState(0);
+const RGB = ({ onSearch }) => {
+  const [red, setRed] = useState(69);
+  const [green, setGreen] = useState(130);
+  const [blue, setBlue] = useState(96);
 
   const handleSearch = () => {
-    // 在这里执行搜索操作，使用 red、green 和 blue 的值
-    const rgbValue = `rgb(${red}, ${green}, ${blue})`;
-    console.log('搜索 RGB 值:', rgbValue);
+    onSearch?.();
   };
 
   return (

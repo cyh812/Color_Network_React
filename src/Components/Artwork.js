@@ -9,13 +9,9 @@ function ArtworkUnit({ Image, id, name, author, type}) {
   return (
     <div className="artwork-unit">
       <div className="artwork">
-        <img style={{width:'100%',height:'100px'}}
-          src={Image} // 替换为你的画作图片地址
-          alt="Artwork"
-        />
+        <img style={{ width: '100%', height: '100px' }} src={Image} alt={name} />
       </div>
       <div className="artwork-info">
-        {/* 右侧部分显示属性信息 */}
         <div className="property">
           <div className="property-label">ID:</div>
           <div className="property-value">{id}</div>

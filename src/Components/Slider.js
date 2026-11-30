@@ -16,7 +16,7 @@ const Slider = ({setSelected}) => {
         type="range"
         min="0"
         max="1"
-        step="0.01"
+        step="0.05"
         value={sliderValue}
         onChange={handleSliderChange}
         className="slider"

@@ -6,35 +6,34 @@ const TreeMap = () => {
     // 创建一个ECharts实例并将其挂载到指定的DOM元素上
     const chartContainer = document.getElementById('echarts-treemap');
     const chart = echarts.init(chartContainer);
-
     const data = {
       "name": "C104",
       itemStyle: {
-        color: 'rgb(69,130,96)', 
+        color: 'rgb(69,130,96)',
       },
       "children": [
        {
         "name": "C96",
         itemStyle: {
-          color: 'rgb(101,123,100)', 
+          color: 'rgb(101,123,100)',
         },
         "children": [
          {
           "name": "C46",
           itemStyle: {
-            color: 'rgb(127,131,108)', 
+            color: 'rgb(127,131,108)',
           },
          },
          {
           "name": "C119",
           itemStyle: {
-            color: 'rgb(91,106,77)', 
+            color: 'rgb(91,106,77)',
           },
          },
          {
           "name": "C136",
           itemStyle: {
-            color: 'rgb(96,120,82)', 
+            color: 'rgb(96,120,82)',
           },
          },
         ]
@@ -42,19 +41,19 @@ const TreeMap = () => {
        {
         "name": "C99",
           itemStyle: {
-            color: 'rgb(70,120,116)', 
+            color: 'rgb(70,120,116)',
           },
         "children": [
           {
             "name": "C152",
             itemStyle: {
-              color: 'rgb(96,129,133)', 
+              color: 'rgb(96,129,133)',
             },
            },
            {
             "name": "C162",
             itemStyle: {
-              color: 'rgb(62,99,100)', 
+              color: 'rgb(62,99,100)',
             },
            },
         ]
@@ -62,19 +61,19 @@ const TreeMap = () => {
        {
         "name": "C101",
         itemStyle: {
-          color: 'rgb(56,102,76)', 
+          color: 'rgb(56,102,76)',
         },
         "children": [
           {
             "name": "C97",
             itemStyle: {
-              color: 'rgb(75,96,78)', 
+              color: 'rgb(75,96,78)',
             },
            },
            {
             "name": "C135",
             itemStyle: {
-              color: 'rgb(60,90,60)', 
+              color: 'rgb(60,90,60)',
             },
            },
         ]
@@ -82,19 +81,20 @@ const TreeMap = () => {
        {
         "name": "C136",
         itemStyle: {
-          color: 'rgb(96,120,82)', 
+          color: 'rgb(96,120,82)',
         },
         "children": [
           {
             "name": "C133",
             itemStyle: {
-              color: 'rgb(103,116,61)', 
+              color: 'rgb(103,116,61)',
             },
            },
         ]
        },
       ]
-     }
+     };
+
     // 定义图表配置项
     const option = {
       tooltip: {

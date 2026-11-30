@@ -1,11 +1,12 @@
 .toolbar {
+    flex-shrink: 0;
     display: flex;
     justify-content: space-between; /* 左右对齐 */
     align-items: center; /* 垂直居中对齐 */
     padding-left: 15px;
     padding-right: 15px;
   }
-  
+
   .search-input {
     width: 200px;
     height: 30px;
@@ -15,12 +16,12 @@
     outline: none;
     font-size: 16px;
   }
-  
+
   .restriction {
     display: inline-block;
     gap: 10px;
   }
-  
+
 /* 基本按钮样式 */
 button {
     width: 80px;
@@ -35,10 +36,20 @@ button {
     cursor: pointer;
     font-size: 15px;
   }
-  
+
   /* 激活（点击）时的样式 */
   button:active {
     background-color: lightsalmon; /* 修改激活时的背景颜色 */
   }
-  
-  
+
+  .toolbar .search-input:disabled,
+  .toolbar button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .toolbar button:disabled:active {
+    background-color: chocolate;
+  }
+
+

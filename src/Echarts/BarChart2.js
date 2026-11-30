@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import * as echarts from 'echarts';
 
-function BarChart2(){
+function BarChart2({ refreshKey = 0 }){
   useEffect(() => {
     // 创建一个ECharts实例并将其挂载到指定的DOM元素上
     const chartContainer = document.getElementById('echarts-bar-chart2');
@@ -150,16 +150,20 @@ function BarChart2(){
     };
 
     // 使用配置项渲染图表
+    // Demo values are independent of network metrics and the heatmap.
+    option.series[0].data = option.series[0].data.map(item => ({
+      ...item, value: Math.round(Math.random() * 100) / 100,
+    }));
     chart.setOption(option);
 
     // 在组件卸载时销毁图表，防止内存泄漏
     return () => {
       chart.dispose();
     };
-  }, []);
+  }, [refreshKey]);
 
   return (
-    <div id="echarts-bar-chart2" style={{ width: '100%', height: '320px'}}></div>
+    <div id="echarts-bar-chart2" style={{ width: '100%', height: '350px'}}></div>
   );
 };
 

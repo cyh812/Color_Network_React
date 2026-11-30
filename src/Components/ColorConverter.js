@@ -19,12 +19,14 @@ const ColorConverter = () => {
         </button>
         <button
           className={`option-button ${selectedOption === 'HSV' ? 'active' : ''}`}
+          disabled
           onClick={() => handleOptionChange('HSV')}
         >
           HSV
         </button>
         <button
           className={`option-button ${selectedOption === 'LAB' ? 'active' : ''}`}
+          disabled
           onClick={() => handleOptionChange('LAB')}
         >
           LAB

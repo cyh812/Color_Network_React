@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import './App.css';
 import './Components/select.css';
 
@@ -18,22 +18,24 @@ import Artwork from './Components/Artwork';
 import RGB from './Components/RGB'
 import ColorConverter from './Components/ColorConverter'
 import Slider from './Components/Slider'
+import { EMPTY_NODE } from './Echarts/nodeDetails';
 
 function App() {
   const [Option, setOption] = useState(1);
-  const [barchart2show,setbarchart2show] = useState(false)
-  const [barchartshow,setbarchartshow] = useState(false)
-  const [treemapshow,settreemapshow] = useState(false)
-  const [artworkshow,setartworkshow] = useState(false)
-  const [heatmapshow,setheatmapshow] = useState(false)
+  const [networkThreshold, setNetworkThreshold] = useState(1);
+  const [chartSelection, setChartSelection] = useState(0);
+  const handleColorNodeSelect = useCallback(() => {
+    setChartSelection(value => value + 1);
+  }, []);
+  const [treemapshow, settreemapshow] = useState(false)
+  const [artworkshow, setartworkshow] = useState(false)
+  const handleStatisticsClick = useCallback(() => {
+    if (treemapshow) setartworkshow(true);
+  }, [treemapshow]);
   const [selectedNodeNames, setSelectedNodeNames] = useState([]);
-  const [nodeData, setNodeData] = useState({
-    color: '#ffffff',
-    name: 'C',
-    rgb: { r: '/', g: '/', b: '/' },
-    bardata: [10, 0.01, 0.47, 1, 7.14],
-  });
-  const [disktreemapdata,setdisktreemapdata] = useState([
+  const [networkData, setNetworkData] = useState({ nodes: [], links: [] });
+  const [nodeData, setNodeData] = useState(EMPTY_NODE);
+  const [disktreemapdata, setdisktreemapdata] = useState([
     {
       "value": 4,
       "name": "形制",
@@ -42,7 +44,7 @@ function App() {
       },
       "children": [
         {
-          "value":1,
+          "value": 1,
           "name": "立轴",
         },
         {
@@ -63,7 +65,7 @@ function App() {
       "value": 2,
       "name": "材质",
       itemStyle: {
-        color: '#943328', 
+        color: '#943328',
       },
       "children": [
         {
@@ -80,7 +82,7 @@ function App() {
       "value": 7,
       "name": "类型",
       itemStyle: {
-        color: '#879498', 
+        color: '#879498',
       },
       "children": [
         {
@@ -118,7 +120,7 @@ function App() {
       "value": 1,
       "name": "朝代",
       itemStyle: {
-        color: '#85523f', 
+        color: '#85523f',
       },
       "children": [
         {
@@ -131,7 +133,7 @@ function App() {
       "value": 1,
       "name": "题材",
       itemStyle: {
-        color: '#8b693e', 
+        color: '#8b693e',
       },
       "children": [
         {
@@ -140,29 +142,20 @@ function App() {
         },
       ]
     },
-]);
+  ]);
   const [isNodeChanged, setIsNodeChanged] = useState(false);
 
-  const setSelectedOption = () => {
+  const setSelectedOption = (event) => {
+    setChartSelection(0);
     const t = Option + 1
     setOption(t);
-    if (t>=20){
-      setbarchart2show(true)
-      setbarchartshow(true)
-    }
   }
 
-const handleKeyDown = (event) => {
-    if (event.key === 'a') {
-      settreemapshow(true);
-    }
-    if (event.key === 's') {
-setartworkshow(true)
-    }
-    if (event.key === 'd') {
-      setheatmapshow(true)
-          }
-  }
+  const handleNetworkSliderChange = (value) => {
+    setNetworkThreshold(value);
+    setSelectedOption(value);
+  };
+
   // const setSelectedOption2 = () => {
   //   setOption('2');
   // }
@@ -170,7 +163,7 @@ setartworkshow(true)
 
 
   return (
-    <div className="App" tabIndex={0} onKeyDown={handleKeyDown}>
+    <div className="App">
       <div className="header">
         <h2>CHINESE PAINTING COLOR VISUALIZATION PLATFORM</h2>
       </div>
@@ -179,72 +172,82 @@ setartworkshow(true)
         <div id='node-attributes' className='card'>
           <h3>Node Attributes</h3>
           <ChildCard title="CURRENT NODE">
-            <Node nodedata={nodeData} isNodeChanged={isNodeChanged}/>
+            <Node nodedata={nodeData} isNodeChanged={isNodeChanged} />
           </ChildCard>
           <div className="horizontal-flex">
             <ChildCard title="DEGREE" style={{ flex: '1', marginTop: '0', marginRight: '5px' }}>
-              
+
               {
-                barchartshow && <BarChart></BarChart>
+                chartSelection > 0 && <BarChart refreshKey={chartSelection} />
               }
             </ChildCard>
-            <ChildCard title="EC" style={{ flex: '1', marginTop: '0', marginLeft: '5px'}}>
+            <ChildCard title="EC" style={{ flex: '1', marginTop: '0', marginLeft: '5px' }}>
               {
-                barchart2show && <BarChart2></BarChart2>
+                chartSelection > 0 && <BarChart2 refreshKey={chartSelection} />
               }
             </ChildCard>
           </div>
         </div>
         <div id='color-network' className='card'>
           <div id="color-network-2">
-            <h3>Color Network</h3><Slider setSelected={setSelectedOption}></Slider> <button onClick={setSelectedOption}>Transform</button>
+            <h3>Color Network</h3><Slider setSelected={handleNetworkSliderChange}></Slider> <button onClick={setSelectedOption}>Transform</button>
           </div>
-          <RelationshipGraph 
-            Option={Option} 
-            setIsNodeChanged={setIsNodeChanged} 
-            setNodeData={setNodeData} 
+          <div className="chart-slot">
+          <RelationshipGraph
+            Option={Option}
+            setIsNodeChanged={setIsNodeChanged}
+            setNodeData={setNodeData}
             setdisktreemapdata={setdisktreemapdata}
             setSelectedNodeNames={setSelectedNodeNames}
-            />
+            onColorNodeSelect={handleColorNodeSelect}
+            onNetworkChange={setNetworkData}
+          />
+          </div>
         </div>
         <div id='node-heatmap' className='card'>
           <div id="node-heatmap-2">
             <h3>Node Heatmap</h3>
           </div>
-          {
-                heatmapshow && <HeatMap colors={selectedNodeNames} />
-          }
-          
+          <div className="chart-slot">
+            {networkThreshold < 0.35 && <HeatMap colors={selectedNodeNames} network={networkData} />}
+          </div>
+
         </div>
         <div id='color-space' className='card'>
-        <div id='color-space-2'>
-          <h3>Color Space</h3><ColorConverter></ColorConverter>
-        </div>
-          <Scatter />
+          <div id='color-space-2'>
+            <h3>Color Space</h3><ColorConverter></ColorConverter>
+          </div>
+          <div className="chart-slot"><Scatter /></div>
         </div>
         <div id='color-search' className='card'>
           <div id='color-search-2'>
-          <h3>Color Search</h3><RGB></RGB>
-          </div>  
-          {
-                treemapshow && <TreeMap id = "tree-map"/>
-          }
-          <ChildCard title="NODE STATISTICS" contentStyle={{height:200}}>
-            <DiskTreeMap 
-              disktreemapdata = {disktreemapdata}
-              isNodeChanged = {isNodeChanged}
+            <h3>Color Search</h3><RGB onSearch={() => settreemapshow(true)} />
+          </div>
+          <div className="chart-slot color-search-tree">
+            {treemapshow && <TreeMap id="tree-map" />}
+          </div>
+          <ChildCard title="NODE STATISTICS" contentStyle={{ height: 200 }}>
+            <DiskTreeMap
+              disktreemapdata={disktreemapdata}
+              onBlockClick={handleStatisticsClick}
             />
           </ChildCard>
-          <ChildCard title="PAINTING/PIGMENT INFORMATION" style={{height:'280px',background: 'rgb(244, 237, 229)'}}>
-          {
-                artworkshow && <Artwork></Artwork>
-          }
-            
+          <ChildCard title="PAINTING/PIGMENT INFORMATION" style={{ height: '280px', background: 'rgb(244, 237, 229)' }} contentStyle={{ paddingRight: 6, scrollbarGutter: 'auto', overflow: 'hidden' }}>
+            {
+              artworkshow && <Artwork></Artwork>
+            }
+
           </ChildCard>
         </div>
         <div id='multidimensional-linkage-view' className='card'>
-          <h3>Color Attribute Distribution View </h3>
-          <Sankey colors={selectedNodeNames} />
+          <div className="linked-view-heading">
+            <h3>Color Attribute Distribution View</h3>
+            <div className="selection-controls">
+              <span>已选 {selectedNodeNames.length} 色</span>
+              <button disabled={!selectedNodeNames.length} onClick={() => setSelectedNodeNames([])}>清空</button>
+            </div>
+          </div>
+          <div className="chart-slot"><Sankey colors={selectedNodeNames} network={networkData} /></div>
         </div>
       </div>
     </div>

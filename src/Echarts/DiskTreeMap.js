@@ -1,77 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import * as echarts from 'echarts';
 
 function DiskTreeMap({
   disktreemapdata, 
-  isNodeChanged
+  onBlockClick
 }) {
-  const [diskdata, setdiskdata] = useState([
-    {
-      "value": 0,
-      "name": "形制",
-      itemStyle: {
-        color: '#7a8645', 
-      },
-      "children":[
-        {
-          "value": 0,
-          "name": "形",
-        },
-      ]
-    },
-
-    {
-      "value": 0,
-      "name": "材质",
-      "children": [
-        {
-          "value": 0,
-          "name": "绢本1",
-        },
-        {
-          "value": 0,
-          "name": "绢本2",
-        },
-      ]
-    },
-    {
-      "value": 0,
-      "name": "类型",
-      "children": [
-        {
-          "value": 0,
-          "name": "重设色",
-        },
-      ]
-    },
-
-    {
-      "value": 0,
-      "name": "朝代",
-      "children": [
-        {
-          "value": 0,
-          "name": "朝代",
-        },
-      ]
-    },
-    {
-      "value": 0,
-      "name": "题材",
-      "children": [
-        {
-          "value": 0,
-          "name": "山水",
-        },
-      ]
-    },
-  ])
   useEffect(() => {
     // 创建一个ECharts实例并将其挂载到指定的DOM元素上
     const chartContainer = document.getElementById('echarts-disktreemap');
     const chart = echarts.init(chartContainer);
 
-    setdiskdata(disktreemapdata)
 
     // 定义图表配置项
     const option = {
@@ -132,21 +70,24 @@ function DiskTreeMap({
               }
             }
           ],
-          data: diskdata
+          data: disktreemapdata
         }
       ]
     }
 
     // 使用配置项渲染图表
     chart.setOption(option);
-    console.log("option", option.series);
+    chart.on('click', params => {
+      if (params.componentType === 'series' && params.seriesType === 'treemap') {
+        onBlockClick?.();
+      }
+    });
     // console.log('data:',option);
     // 在组件卸载时销毁图表，防止内存泄漏
     return () => {
       chart.dispose();
     };
-  }, [isNodeChanged]);
-
+  }, [disktreemapdata, onBlockClick]);
   return (
     <div id="echarts-disktreemap" style={{ width: '100%', height: '200px' }}></div>
   );

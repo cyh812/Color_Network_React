@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import ReactEcharts from 'echarts-for-react';
-import jsondata from '../nodes.json'
+import { EMPTY_NODE, getNodeDetails } from './nodeDetails';
+import { toggleColorSelection } from './linkedViews';
 
 
 const RelationshipGraph = React.memo(({
@@ -9,132 +10,36 @@ const RelationshipGraph = React.memo(({
   setNodeData,
   setdisktreemapdata,
   setSelectedNodeNames,
+  onColorNodeSelect,
+  onNetworkChange,
 }) => {
-  function rgbToHex(r, g, b) {
-    // 使用toString(16)将数值转换为十六进制，并确保结果为两位数
-    const toHex = (value) => {
-      const hex = value.toString(16);
-      return hex.length === 1 ? `0${hex}` : hex;
-    };
-
-    const redHex = toHex(r);
-    const greenHex = toHex(g);
-    const blueHex = toHex(b);
-
-    // 返回带有 "#" 前缀的十六进制字符串
-    return `#${redHex}${greenHex}${blueHex}`;
-  }
-
-  const chartRef = useRef(null);
   const [nodes, setNodes] = useState([]);
   const [links, setLinks] = useState([]);
-  const getChartData = (option) => {
-    // 根据不同选项返回相应数据
-    if (option === 3) {
-      // Fetch nodes data
-      fetch('/data/nodes3.json')
-        .then((response) => response.json())
-        .then((data) => {
-          setNodes(data);
-        })
-        .catch((error) => {
-          console.error('Error loading nodes JSON:', error);
-        });
+  const [error, setError] = useState('');
 
-      // Fetch links data
-      fetch('/data/links3.json')
-        .then((response) => response.json())
-        .then((data) => {
-          setLinks(data);
-        })
-        .catch((error) => {
-          console.error('Error loading links JSON:', error);
-        });
-    } else if (option === 2) {
-      // Fetch nodes data
-      fetch('/data/nodes2.json')
-        .then((response) => response.json())
-        .then((data) => {
-          setNodes(data);
-        })
-        .catch((error) => {
-          console.error('Error loading nodes JSON:', error);
-        });
-
-      // Fetch links data
-      fetch('/data/links2.json')
-        .then((response) => response.json())
-        .then((data) => {
-          setLinks(data);
-        })
-        .catch((error) => {
-          console.error('Error loading links JSON:', error);
-        });
-    }else if (option === 4) {
-      // Fetch nodes data
-      fetch('/data/nodes4.json')
-        .then((response) => response.json())
-        .then((data) => {
-          setNodes(data);
-        })
-        .catch((error) => {
-          console.error('Error loading nodes JSON:', error);
-        });
-
-      // Fetch links data
-      fetch('/data/links4.json')
-        .then((response) => response.json())
-        .then((data) => {
-          setLinks(data);
-        })
-        .catch((error) => {
-          console.error('Error loading links JSON:', error);
-        });
-    }else if (option >= 5) {
-      // Fetch nodes data
-      fetch('/data/nodes5.json')
-        .then((response) => response.json())
-        .then((data) => {
-          setNodes(data);
-        })
-        .catch((error) => {
-          console.error('Error loading nodes JSON:', error);
-        });
-
-      // Fetch links data
-      fetch('/data/links5.json')
-        .then((response) => response.json())
-        .then((data) => {
-          setLinks(data);
-        })
-        .catch((error) => {
-          console.error('Error loading links JSON:', error);
-        });
-    }
-    else {
-      // Fetch nodes data
-      fetch('/data/nodes1.json')
-        .then((response) => response.json())
-        .then((data) => {
-          setNodes(data);
-        })
-        .catch((error) => {
-          console.error('Error loading nodes JSON:', error);
-        });
-
-      // Fetch links data
-      fetch('/data/links1.json')
-        .then((response) => response.json())
-        .then((data) => {
-          setLinks(data);
-        })
-        .catch((error) => {
-          console.error('Error loading links JSON:', error);
-        });
-    }
-  };
-
-
+  useEffect(() => {
+    const controller = new AbortController();
+    const dataset = Option >= 5 ? 5 : [2, 3, 4].includes(Option) ? Option : 1;
+    setNodes([]);
+    setLinks([]);
+    setError('');
+    setNodeData(EMPTY_NODE);
+    setSelectedNodeNames([]);
+    onNetworkChange?.({ nodes: [], links: [] });
+    setIsNodeChanged(value => !value);
+    const load = async type => {
+      const response = await fetch(`${process.env.PUBLIC_URL || ''}/data/${type}${dataset}.json`, { signal: controller.signal });
+      if (!response.ok) throw new Error(`Failed to load ${type}${dataset}.json`);
+      return response.json();
+    };
+    Promise.all([load('nodes'), load('links')]).then(([nextNodes, nextLinks]) => {
+      if (controller.signal.aborted) return;
+      setNodes(nextNodes);
+      setLinks(nextLinks);
+      onNetworkChange?.({ nodes: nextNodes, links: nextLinks });
+    }).catch(error => { if (!controller.signal.aborted) setError(error.message); });
+    return () => controller.abort();
+  }, [Option, setNodeData, setSelectedNodeNames, setIsNodeChanged, onNetworkChange]);
 
   const ecOption = {
     tooltip: {},
@@ -172,142 +77,136 @@ const RelationshipGraph = React.memo(({
     ],
   };
 
-  useEffect(() => {
-    getChartData(Option);
-  }, [Option]);
-
-  useEffect(() => {
-    const chart = chartRef.current.getEchartsInstance();
-    chart.on('click', (params) => {
-      // console.log("CLICKED:",params)
-      if (params.data.name) {
-        setIsNodeChanged(current => !current)
-        console.log("CLICKED:", jsondata[params.data.name])
-        const nodeData = {
-          name: params.data.name,
-          color: rgbToHex(jsondata[params.data.name].r, jsondata[params.data.name].g, jsondata[params.data.name].b),
-          rgb: { r: jsondata[params.data.name].r, g: jsondata[params.data.name].g, b: jsondata[params.data.name].b },
-          bardata: [jsondata[params.data.name].degree, jsondata[params.data.name].BC, jsondata[params.data.name].CC, jsondata[params.data.name].EC, jsondata[params.data.name].weight],
-        }
+  const handleClick = params => {
+    if (params.dataType !== 'node') return;
+    const node = nodes.find(item => item.name === params.data?.name);
+    if (!node) return;
+    const { details, record } = getNodeDetails(node, links);
+    setNodeData(details);
+    setIsNodeChanged(value => !value);
+    if (node.symbol !== 'rect') {
+      onColorNodeSelect?.();
+      setSelectedNodeNames(current => toggleColorSelection(current, node.name));
+    }
+    if (record) {
         const disktreemapdata =
           [
             {
-              "value": jsondata[params.data.name].data['立轴'] + jsondata[params.data.name].data['团扇'] + jsondata[params.data.name].data['册页'] + jsondata[params.data.name].data['手卷'],
+              "value": record.data['立轴'] + record.data['团扇'] + record.data['册页'] + record.data['手卷'],
               "name": "形制",
               itemStyle: {
                 color: '#7a8645', // 设置 Category A 块的颜色为红色
               },
               "children": [
                 {
-                  "value": jsondata[params.data.name].data['立轴'],
+                  "value": record.data['立轴'],
                   "name": "立轴",
                 },
                 {
-                  "value": jsondata[params.data.name].data['团扇'],
+                  "value": record.data['团扇'],
                   "name": "团扇",
                 },
                 {
-                  "value": jsondata[params.data.name].data['册页'],
+                  "value": record.data['册页'],
                   "name": "册页",
                 },
                 {
-                  "value": jsondata[params.data.name].data['手卷'],
+                  "value": record.data['手卷'],
                   "name": "手卷",
                 },
               ]
             },
             {
-              "value": jsondata[params.data.name].data['绢本'] + jsondata[params.data.name].data['纸本'],
+              "value": record.data['绢本'] + record.data['纸本'],
               "name": "材质",
               itemStyle: {
                 color: '#943328', 
               },
               "children": [
                 {
-                  "value": jsondata[params.data.name].data['绢本'],
+                  "value": record.data['绢本'],
                   "name": "绢本",
                 },
                 {
-                  "value": jsondata[params.data.name].data['纸本'],
+                  "value": record.data['纸本'],
                   "name": "纸本",
                 },
               ]
             },
             {
-              "value": jsondata[params.data.name].data['大青绿'] + jsondata[params.data.name].data['浅设色'] + jsondata[params.data.name].data['水墨'] + jsondata[params.data.name].data['水墨浅绛'] + jsondata[params.data.name].data['线描'] + jsondata[params.data.name].data['小青绿'] + jsondata[params.data.name].data['重设色'],
+              "value": record.data['大青绿'] + record.data['浅设色'] + record.data['水墨'] + record.data['水墨浅绛'] + record.data['线描'] + record.data['小青绿'] + record.data['重设色'],
               "name": "类型",
               itemStyle: {
                 color: '#879498', 
               },
               "children": [
                 {
-                  "value": jsondata[params.data.name].data['大青绿'],
+                  "value": record.data['大青绿'],
                   "name": "大青绿",
                 },
                 {
-                  "value": jsondata[params.data.name].data['浅设色'],
+                  "value": record.data['浅设色'],
                   "name": "浅设色",
                 },
                 {
-                  "value": jsondata[params.data.name].data['水墨'],
+                  "value": record.data['水墨'],
                   "name": "水墨",
                 },
                 {
-                  "value": jsondata[params.data.name].data['水墨浅绛'],
+                  "value": record.data['水墨浅绛'],
                   "name": "水墨浅绛",
                 },
                 {
-                  "value": jsondata[params.data.name].data['线描'],
+                  "value": record.data['线描'],
                   "name": "线描",
                 },
                 {
-                  "value": jsondata[params.data.name].data['小青绿'],
+                  "value": record.data['小青绿'],
                   "name": "小青绿",
                 },
                 {
-                  "value": jsondata[params.data.name].data['重设色'],
+                  "value": record.data['重设色'],
                   "name": "重设色",
                 },
               ]
             },
 
             {
-              "value": jsondata[params.data.name].data.id.length,
+              "value": record.data.id.length,
               "name": "朝代",
               itemStyle: {
                 color: '#85523f', 
               },
               "children": [
                 {
-                  "value": jsondata[params.data.name].data.id.length,
+                  "value": record.data.id.length,
                   "name": "宋朝",
                 },
               ]
             },
             {
-              "value": jsondata[params.data.name].data.id.length,
+              "value": record.data.id.length,
               "name": "题材",
               itemStyle: {
                 color: '#8b693e', 
               },
               "children": [
                 {
-                  "value": jsondata[params.data.name].data.id.length,
+                  "value": record.data.id.length,
                   "name": "山水",
                 },
               ]
             },
           ];
-        console.log("SENT:", disktreemapdata)
-        setNodeData(nodeData)
-        setSelectedNodeNames(current => [...current, params.data.name])
-        setdisktreemapdata(disktreemapdata)
-      }
-    });
-  }, []);
+      setdisktreemapdata(disktreemapdata);
+    } else {
+      setdisktreemapdata([]);
+    }
+  };
 
+  if (error) return <div role="alert">{error}</div>;
   return (
-    <ReactEcharts ref={chartRef} option={ecOption} style={{ width: '100%', height: '100%' }} />
+    <ReactEcharts notMerge onEvents={{ click: handleClick }} option={ecOption} style={{ width: '100%', height: '100%' }} />
   );
 });
 
