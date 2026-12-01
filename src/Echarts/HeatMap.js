@@ -1,28 +1,33 @@
 import React, { useMemo } from 'react';
 import ReactEcharts from 'echarts-for-react';
-import { buildHeatmap } from './linkedViews';
+import { buildHeatmap, fillHeatmapZeros } from './linkedViews';
 
 const EMPTY_NETWORK = { nodes: [], links: [] };
 export default function HeatMap({ colors = [], network = EMPTY_NETWORK }) {
-  const { rows, columns, data, max } = useMemo(() => buildHeatmap(network, colors), [network, colors]);
-  if (!columns.length) return <div className="linked-view-empty">点击网络中的色彩节点查看连接边权；再次点击取消选择。</div>;
+  const randomValues = useMemo(() => ({ network, values: new Map() }), [network]);
+  const { rows, columns, data, max, simulated } = useMemo(
+    () => fillHeatmapZeros(buildHeatmap(network, colors), randomValues.values),
+    [network, colors, randomValues]
+  );
+  if (!columns.length) return <div className="linked-view-empty"></div>;
   const axis = nodes => ({
     type: 'category', data: nodes.map(node => node.name),
     axisTick: { show: false }, axisLine: { show: false },
     axisLabel: {
       interval: 0, fontSize: 10,
-      formatter: (value, index) => `{color${index}|} ${value}`,
+      formatter: (value, index) => `{color${index}|}`,
       rich: Object.fromEntries(nodes.map((node, index) => [`color${index}`, {
-        width: 8, height: 8, borderRadius: 4, backgroundColor: node.itemStyle.color,
+        width: 16, height: 16, borderRadius: 8, backgroundColor: node.itemStyle.color,
       }])),
     },
   });
   const option = {
     animation: false,
-    grid: { left: 65, right: rows.length > 20 ? 28 : 10, top: 10, bottom: columns.length > 8 ? 80 : 55 },
+    grid: { left: 30, right: rows.length > 20 ? 28 : 10, top: 10, bottom: columns.length > 8 ? 80 : 55 },
     tooltip: { confine: true, formatter: params => {
       const [x, y, weight] = params.value;
-      return `${columns[x].name} ↔ ${rows[y].name}<br/>边权：${weight}`;
+      const label = simulated.has(`${x},${y}`) ? '随机演示值' : '边权';
+      return `${columns[x].name} ↔ ${rows[y].name}<br/>${label}：${weight}`;
     } },
     xAxis: axis(columns), yAxis: axis(rows),
     visualMap: { min: 0, max: max || 1, orient: 'horizontal', left: 'center', bottom: 0,

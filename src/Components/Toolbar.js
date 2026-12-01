@@ -55,7 +55,7 @@ function Toolbar({ setSelectedOption }) {
                         <option>9</option>
                     </select>
                 </div>
-                <button onClick={handleButtonClick} disabled>Search</button>
+                <button onClick={handleButtonClick}>Search</button>
             </div>
         </div>
     );
