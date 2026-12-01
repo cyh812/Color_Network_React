@@ -1,7 +1,7 @@
 {
   "files": {
     "main.css": "/Color_Network_React/static/css/main.48733dec.css",
-    "main.js": "/Color_Network_React/static/js/main.92f95be4.js",
+    "main.js": "/Color_Network_React/static/js/main.9dda8df7.js",
     "static/js/787.8b02dd4f.chunk.js": "/Color_Network_React/static/js/787.8b02dd4f.chunk.js",
     "static/media/吉祥多子图.png": "/Color_Network_React/static/media/吉祥多子图.1975623ac379e7c567c6.png",
     "static/media/瑞鹤图.png": "/Color_Network_React/static/media/瑞鹤图.c75be03d6f49b062e6b4.png",
@@ -9,11 +9,11 @@
     "static/media/落花游鱼图.png": "/Color_Network_React/static/media/落花游鱼图.f8b9259c516592004664.png",
     "index.html": "/Color_Network_React/index.html",
     "main.48733dec.css.map": "/Color_Network_React/static/css/main.48733dec.css.map",
-    "main.92f95be4.js.map": "/Color_Network_React/static/js/main.92f95be4.js.map",
+    "main.9dda8df7.js.map": "/Color_Network_React/static/js/main.9dda8df7.js.map",
     "787.8b02dd4f.chunk.js.map": "/Color_Network_React/static/js/787.8b02dd4f.chunk.js.map"
   },
   "entrypoints": [
     "static/css/main.48733dec.css",
-    "static/js/main.92f95be4.js"
+    "static/js/main.9dda8df7.js"
   ]
 }
