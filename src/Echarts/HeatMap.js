@@ -26,7 +26,7 @@ export default function HeatMap({ colors = [], network = EMPTY_NETWORK }) {
     grid: { left: 30, right: rows.length > 20 ? 28 : 10, top: 10, bottom: columns.length > 8 ? 80 : 55 },
     tooltip: { confine: true, formatter: params => {
       const [x, y, weight] = params.value;
-      const label = simulated.has(`${x},${y}`) ? '随机演示值' : '边权';
+      const label = simulated.has(`${x},${y}`) ? '' : '边权';
       return `${columns[x].name} ↔ ${rows[y].name}<br/>${label}：${weight}`;
     } },
     xAxis: axis(columns), yAxis: axis(rows),
