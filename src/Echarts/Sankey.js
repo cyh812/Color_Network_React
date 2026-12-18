@@ -13,7 +13,7 @@ export default function Sankey({ colors = [], network = EMPTY_NETWORK }) {
       if (params.dataType !== 'edge') return params.data.displayName;
       const { source, target, value, simulatedValue } = params.data;
       const label = name => nodes.find(node => node.name === name)?.displayName || name;
-      return `${label(source)} → ${label(target)}：${value}${simulatedValue ? '<br/>其中随机演示：' + simulatedValue : ''}`;
+      return `${label(source)} → ${label(target)}：${value}${simulatedValue ? '<br/>' + simulatedValue : ''}`;
     } },
     series: [{ type: 'sankey', data: nodes, links, left: 15, right: 65,
       top: 12, bottom: 12, nodeWidth: 12, nodeGap: 16,
